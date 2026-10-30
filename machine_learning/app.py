@@ -1,17 +1,22 @@
 import streamlit as st
 import pandas as pd
 import requests
+import os
 
 # 1. CONFIGURATION
 st.set_page_config(page_title="Auto-Pricer", page_icon="🚗", layout="centered")
 # Adresse locale de ton API FastAPI
-API_URL = "http://127.0.0.1:8000/predict"
+API_URL = "https://auto-pricer-8wm9.onrender.com/predict"
 
 # 2. CHARGEMENT DES DONNÉES DE RÉFÉRENCE (Pour l'entonnoir des menus)
 @st.cache_data
 def load_data():
     # Ajuste le chemin selon ton arborescence exacte
-    return pd.read_csv('df_clean_autopricer1.csv')
+    # Récupère le dossier où se trouve app.py (machine_learning)
+    dossier_actuel = os.path.dirname(os.path.abspath(__file__))
+    # Construit le chemin complet vers le CSV
+    chemin_csv = os.path.join(dossier_actuel, 'df_clean_autopricer1.csv')
+    return pd.read_csv(chemin_csv)
 
 df_data = load_data()
 
