@@ -1,0 +1,38 @@
+name: Auto-Pricer Daily ETL & ML
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Installation des dépendances
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium
+
+      - name: 1. Extraction (Scraping & DB)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python pipeline_etl.py
+
+      - name: 2. Nettoyage & Réentraînement du modèle (ML)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python train_model.py
+
+      - name: 3. Déploiement automatique du nouveau modèle
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add api/autopricer_rf_v1.pkl api/colonnes_entrainement.pkl
+          git commit -m "Mise à jour nocturne : Modèle ML réentraîné" || echo "Aucune modification"
+          git push
