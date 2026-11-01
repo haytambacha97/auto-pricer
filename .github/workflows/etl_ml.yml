@@ -22,12 +22,12 @@ jobs:
       - name: 1. Extraction (Scraping & DB)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python pipeline_etl.py
+        run: cd data_engineering && python pipeline_etl.py
 
       - name: 2. Nettoyage & Réentraînement du modèle (ML)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python train_model.py
+        run: cd machine_learning && python train_model.py
 
       - name: 3. Déploiement automatique du nouveau modèle
         run: |
