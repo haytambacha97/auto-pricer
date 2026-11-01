@@ -17,9 +17,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY api/ ./api/
 
 # 6. Ouverture du port réseau de l'application
-EXPOSE 8000
+EXPOSE 7860
 
 # 7. Commande de démarrage dynamique du serveur
-CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
 
  

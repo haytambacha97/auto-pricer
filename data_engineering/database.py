@@ -9,6 +9,7 @@ Deux tables :
                    "oublierait" tout ce qui a déjà été scrapé.
 """
 
+import os
 import psycopg2
 from psycopg2.extras import execute_values
 import pandas as pd
@@ -17,14 +18,10 @@ import pandas as pd
 # d'environnement plutôt que codés en dur (surtout avant un partage du
 # code ou un déploiement) - laissé en dur ici pour la simplicité du
 # développement local.
-DB_CONFIG = {
-    "dbname": "autopricer",
-    "user": "haytam",
-    "password": "haytam1234",
-    "host": "localhost",
-    "port": "5432"
-}
+DATABASE_URL = os.getenv("DATABASE_URL")
 
+def get_connection():
+    return psycopg2.connect(DATABASE_URL)
 
 def initialiser_base():
     """
@@ -32,7 +29,7 @@ def initialiser_base():
     cette fonction idempotente : on peut la relancer à chaque démarrage
     du pipeline sans erreur ni effet de bord une fois les tables créées).
     """
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = get_connection()
     cursor = conn.cursor()
 
     requete_creation = """
@@ -75,7 +72,7 @@ def _lire_etat(cle):
     Renvoie None si la clé n'existe pas encore (ex: tout premier
     lancement, avant que quoi que ce soit ait été enregistré).
     """
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = get_connection()
     cursor = conn.cursor()
     # Requête paramétrée (%s + tuple séparé) plutôt que du formatage de
     # chaîne Python : protège contre l'injection SQL.
@@ -93,7 +90,7 @@ def _ecrire_etat(cle, valeur):
     on veut explicitement écraser l'ancienne valeur par la nouvelle,
     puisqu'on ne garde qu'un seul état "actuel" par clé.
     """
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
         """
@@ -148,7 +145,7 @@ def recuperer_ids_existants():
     instantanée dans un set (temps constant), contrairement à une liste
     où elle ralentit avec le nombre d'annonces en base.
     """
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM annonces_auto;")
     ids = {ligne[0] for ligne in cursor.fetchall()}
@@ -195,7 +192,7 @@ def charger_donnees_cdc(df, taille_lot=50):
     colonnes_sql = ['id', 'marque', 'modele', 'annee', 'kilometrage', 'boite_vitesse', 'carburant', 'prix']
     valeurs = [tuple(x) for x in df[colonnes_sql].to_numpy()]
 
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = get_connection()
     cursor = conn.cursor()
 
     total_ok = 0

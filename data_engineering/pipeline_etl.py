@@ -41,7 +41,7 @@ def executer_pipeline():
     # versions du pipeline.
     print(f"\n[3/3] Lancement du Scraper (objectif : 5000 nouvelles annonces valides, à partir de la page {page_depart})...")
     df = scraper_avito(
-        objectif_annonces=5000,
+        objectif_annonces=200,
         dernier_id_connu=dernier_id,
         page_depart=page_depart,
     )
