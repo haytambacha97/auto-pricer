@@ -5,6 +5,8 @@ from sqlalchemy import create_engine
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 
+os.makedirs('api', exist_ok=True) # Sécurité pour forcer la création du dossier
+
 # 1. Connexion et Extraction depuis Neon
 url_cloud = os.getenv("DATABASE_URL")
 moteur_cloud = create_engine(url_cloud)
@@ -46,6 +48,9 @@ modele_rf.fit(X_encoded, y)
 chemin_dossier_api = os.path.join(os.path.dirname(__file__), '..', 'api')
 os.makedirs(chemin_dossier_api, exist_ok=True)
 
-joblib.dump(modele_rf, os.path.join(chemin_dossier_api, 'autopricer_rf_v1.pkl'))
-joblib.dump(X_encoded.columns.to_list(), os.path.join(chemin_dossier_api, 'colonnes_entrainement.pkl'))
+import os
+os.makedirs('api', exist_ok=True) # Sécurité pour forcer la création du dossier
+
+joblib.dump(modele_rf, 'api/autopricer_rf_v1.pkl')
+joblib.dump(X_encoded.columns.to_list(), 'api/colonnes_entrainement.pkl')
 print("Modèle réentraîné et sauvegardé avec succès.")

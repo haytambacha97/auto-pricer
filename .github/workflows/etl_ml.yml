@@ -27,7 +27,7 @@ jobs:
       - name: 2. Nettoyage & Réentraînement du modèle (ML)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: cd machine_learning && python train_model.py
+        run: python machine_learning/train_model.py
 
       - name: 3. Déploiement automatique du nouveau modèle
         run: |
