@@ -25,7 +25,7 @@ def executer_pipeline():
     # dernier_id = None, derniere_page = 1).
     print("\n[2/3] Vérification de l'historique...")
     dernier_id = recuperer_dernier_id()
-    page_depart = 258
+    page_depart = 1
 
     if page_depart > 1:
         # On était en cours de collecte massive -> on continue

@@ -6,6 +6,9 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 
 os.makedirs('api', exist_ok=True) # Sécurité pour forcer la création du dossier
+joblib.dump(modele_rf, 'api/autopricer_rf_v1.pkl')
+joblib.dump(X_encoded.columns.to_list(), 'api/colonnes_entrainement.pkl')
+print("Modèle réentraîné et sauvegardé avec succès.")
 
 # 1. Connexion et Extraction depuis Neon
 url_cloud = os.getenv("DATABASE_URL")
