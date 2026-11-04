@@ -2,13 +2,7 @@ import pandas as pd
 import os
 import joblib
 from sqlalchemy import create_engine
-from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
-
-os.makedirs('api', exist_ok=True) # Sécurité pour forcer la création du dossier
-joblib.dump(modele_rf, 'api/autopricer_rf_v1.pkl')
-joblib.dump(X_encoded.columns.to_list(), 'api/colonnes_entrainement.pkl')
-print("Modèle réentraîné et sauvegardé avec succès.")
 
 # 1. Connexion et Extraction depuis Neon
 url_cloud = os.getenv("DATABASE_URL")
@@ -47,13 +41,8 @@ X_encoded = pd.get_dummies(X, columns=['marque', 'modele', 'boite_vitesse', 'car
 modele_rf = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
 modele_rf.fit(X_encoded, y)
 
-# 4. Écrasement des anciens modèles pour l'API (CORRIGÉ)
-chemin_dossier_api = os.path.join(os.path.dirname(__file__), '..', 'api')
-os.makedirs(chemin_dossier_api, exist_ok=True)
-
-import os
-os.makedirs('api', exist_ok=True) # Sécurité pour forcer la création du dossier
-
+# 4. Écrasement des anciens modèles pour l'API
+os.makedirs('api', exist_ok=True) 
 joblib.dump(modele_rf, 'api/autopricer_rf_v1.pkl')
 joblib.dump(X_encoded.columns.to_list(), 'api/colonnes_entrainement.pkl')
 print("Modèle réentraîné et sauvegardé avec succès.")
