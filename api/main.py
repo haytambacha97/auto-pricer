@@ -10,7 +10,7 @@ warnings.filterwarnings("ignore", category=UserWarning)
 app = FastAPI(title="Auto-Pricer API", 
               description="API for estimating car prices using a pre-trained model."
               )
-
+DOSSIER_API = os.path.dirname(os.path.abspath(__file__))
 CHEMIN_MODELE = os.path.join(DOSSIER_API, 'autopricer_rf_v1.pkl')
 CHEMIN_COLONNES = os.path.join(DOSSIER_API, 'colonnes_entrainement.pkl')
 
