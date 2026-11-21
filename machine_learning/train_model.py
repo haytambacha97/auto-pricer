@@ -5,12 +5,10 @@ from sqlalchemy import create_engine
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 
-# 1. Connexion et Extraction depuis Neon
 url_cloud = os.getenv("DATABASE_URL")
 moteur_cloud = create_engine(url_cloud)
 df_brut = pd.read_sql("select * from annonces_auto", moteur_cloud)
 
-# 2. Nettoyage strict
 df_clean = df_brut.copy()
 colonnes_vehicule = ['marque', 'modele', 'annee', 'kilometrage', 'boite_vitesse', 'carburant', 'prix']
 df_clean = df_clean.drop_duplicates(subset=colonnes_vehicule, keep='last')
@@ -32,10 +30,8 @@ df_clean = df_clean[df_clean['kilometrage'] <= 600000]
 df_clean = df_clean[~((df_clean['annee'] >= 2025) & (df_clean['kilometrage'] > 50000))]
 df_clean = df_clean[~((df_clean['annee'] >= 2020) & (df_clean['prix'] < 40000))]
 
-# Sauvegarde propre en base
 df_clean.to_sql('annonces_auto_clean', moteur_cloud, if_exists='replace', index=False)
 
-# 3. Préparation et Entraînement (c'est ici que modele_rf est créé)
 y = df_clean['prix']
 X = df_clean.drop(['prix', 'id', 'date_insertion', 'date_maj'], axis=1)
 X_encoded = pd.get_dummies(X, columns=['marque', 'modele', 'boite_vitesse', 'carburant'], drop_first=True, dtype=int)
@@ -43,7 +39,6 @@ X_encoded = pd.get_dummies(X, columns=['marque', 'modele', 'boite_vitesse', 'car
 modele_rf = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
 modele_rf.fit(X_encoded, y)
 
-# 4. Écrasement des anciens modèles pour l'API
 os.makedirs('api', exist_ok=True)
 joblib.dump(modele_rf, 'api/autopricer_rf_v1.pkl')
 joblib.dump(X_encoded.columns.to_list(), 'api/colonnes_entrainement.pkl')

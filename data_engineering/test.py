@@ -38,18 +38,13 @@ def recuperer_liste_annonces(data):
 
 
 def extraire_champs(annonce):
-    """
-    Transforme une annonce brute du JSON en dict propre pour le DataFrame.
-    On garde volontairement peu de colonnes : celles utiles à l'entraînement
-    d'un modèle de prix (features + target), pas toutes les données dispo.
-    """
     params = {p["key"]: p.get("value") for p in annonce.get("params", {}).get("secondary", [])}
 
     return {
-        "titre": annonce.get("subject"),                  # nom de la voiture (texte brut)
-        "annee": params.get("regdate"),                    # feature
-        "kilometrage": params.get("mileage_exact"),         # feature
-        "prix": annonce.get("price", {}).get("value"),      # target — nécessaire pour entraîner un modèle supervisé
+        "titre": annonce.get("subject"),                  
+        "annee": params.get("regdate"),                    
+        "kilometrage": params.get("mileage_exact"),         
+        "prix": annonce.get("price", {}).get("value"),      
     }
 
 
