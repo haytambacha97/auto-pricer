@@ -2,18 +2,22 @@ import streamlit as st
 import pandas as pd
 import requests
 import os
+from sqlalchemy import create_engine
 
 st.set_page_config(page_title="Auto-Pricer", page_icon="🚗", layout="centered")
 
 API_URL = "https://auto-pricer-8wm9.onrender.com/predict"
 
-@st.cache_data
+@st.cache_data(ttl=3600)
 def load_data():
     
-    dossier_actuel = os.path.dirname(os.path.abspath(__file__))
-    
-    chemin_csv = os.path.join(dossier_actuel, 'df_clean_autopricer1.csv')
-    return pd.read_csv(chemin_csv)
+    engine = create_engine(st.secrets["DATABASE_URL"])
+    query = """
+        SELECT DISTINCT marque, modele, annee, kilometrage, boite_vitesse, carburant
+        FROM annonces_auto_clean
+        WHERE marque IS NOT NULL AND modele IS NOT NULL
+    """
+    return pd.read_sql(query,engine)
 
 df_data = load_data()
 
