@@ -9,6 +9,7 @@ def get_connection():
     return psycopg2.connect(DATABASE_URL)
 
 def initialiser_base():
+    
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -21,13 +22,12 @@ def initialiser_base():
         kilometrage INTEGER,
         boite_vitesse VARCHAR(50),
         carburant VARCHAR(50),
-        prix NUMERIC,               -- NUMERIC plutôt que FLOAT : pas d'erreur d'arrondi binaire
+        prix NUMERIC,               
         date_insertion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         date_maj TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
     """
     cursor.execute(requete_creation)
-
     requete_creation_etat = """
     CREATE TABLE IF NOT EXISTS etat_scraping (
         cle VARCHAR(50) PRIMARY KEY,
@@ -36,24 +36,23 @@ def initialiser_base():
     """
     cursor.execute(requete_creation_etat)
 
-    conn.commit()  
+    conn.commit() 
     cursor.close()
     conn.close()
     print("Base de données, table 'annonces_auto' et 'etat_scraping' initialisées.")
 
 
-def 
+def _lire_etat(cle):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT valeur FROM etat_scraping WHERE cle = %s;", (cle,))
-    ligne = cursor.fetchone()
+    ligne = cursor.fetchone() 
     cursor.close()
     conn.close()
     return ligne[0] if ligne else None
 
 
 def _ecrire_etat(cle, valeur):
-    
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -69,7 +68,6 @@ def _ecrire_etat(cle, valeur):
 
 
 def recuperer_dernier_id():
-    
     return _lire_etat("dernier_id")
 
 
@@ -78,7 +76,6 @@ def mettre_a_jour_dernier_id(id_annonce):
 
 
 def recuperer_derniere_page():
-    
     valeur = _lire_etat("derniere_page")
     return int(valeur) if valeur else 1
 
@@ -88,7 +85,6 @@ def mettre_a_jour_derniere_page(numero_page):
 
 
 def recuperer_ids_existants():
-    
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM annonces_auto;")
@@ -99,11 +95,9 @@ def recuperer_ids_existants():
 
 
 def charger_donnees_cdc(df, taille_lot=50):
-   
     if df.empty:
         print("Aucune donnée à insérer.")
         return []
-
     df = df.where(pd.notnull(df), None)
 
     requete_insert = """
@@ -111,7 +105,6 @@ def charger_donnees_cdc(df, taille_lot=50):
     VALUES %s
     ON CONFLICT (id) DO NOTHING;
     """
-
     colonnes_sql = ['id', 'marque', 'modele', 'annee', 'kilometrage', 'boite_vitesse', 'carburant', 'prix']
     valeurs = [tuple(x) for x in df[colonnes_sql].to_numpy()]
 
@@ -127,7 +120,6 @@ def charger_donnees_cdc(df, taille_lot=50):
         numero_lot = debut // taille_lot + 1  
 
         try:
-           
             execute_values(cursor, requete_insert, lot)
             conn.commit()
             total_ok += len(lot)
@@ -136,6 +128,7 @@ def charger_donnees_cdc(df, taille_lot=50):
         except Exception as e:
             conn.rollback() 
             total_echecs += len(lot)
+
             id_premier = lot[0][0]
             id_dernier = lot[-1][0]
 
