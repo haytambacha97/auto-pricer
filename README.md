@@ -1,4 +1,4 @@
-# 🚗 Auto-Pricer
+#  Auto-Pricer
 
 🇫🇷 [Lire en français](README.fr.md)
 
