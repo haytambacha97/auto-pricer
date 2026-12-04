@@ -1,4 +1,4 @@
-# 🚗 Auto-Pricer
+#  Auto-Pricer
 
 🇬🇧 [Read in English](README.md)
 
